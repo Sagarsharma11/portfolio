@@ -10,7 +10,7 @@ import { FaWhatsapp, FaEnvelope } from "react-icons/fa";
 export const metadata: Metadata = {
   title: "Services | Sagar Sharma, Freelance Full Stack Developer",
   description:
-    "Hire Sagar Sharma for landing pages, full-stack web apps, online stores, AI chatbots, automation scripts and bug fixes. Fixed quotes, fast delivery.",
+    "Hire Sagar Sharma for landing pages, full-stack web apps, online stores, AI chatbots, automation, bug fixes, and 1-on-1 tutoring in full stack development, Java, Python and AI.",
 };
 
 const EMAIL = "mailto:sagarsharmatech00@gmail.com?subject=Project%20enquiry";
@@ -32,7 +32,8 @@ export default function ServicesPage() {
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-neutral-400">
             From a simple landing page to a full AI-powered web app, I build fast, reliable software
-            with clear pricing and on-time delivery. Pick a service below or tell me what you need.
+            with clear pricing and on-time delivery. I also offer 1-on-1 tutoring and mentoring in
+            full stack development, Java, Python and AI. Pick a service below or tell me what you need.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <a
@@ -57,7 +58,7 @@ export default function ServicesPage() {
           {SERVICES.map((s, i) => {
             const Icon = s.icon;
             return (
-              <Reveal key={s.slug} delayMs={(i % 2) * 80} className="h-full">
+              <Reveal key={s.slug} delayMs={(i % 2) * 80} className={`h-full ${s.wide ? "md:col-span-2" : ""}`}>
                 <article
                   id={s.slug}
                   className="flex h-full scroll-mt-24 flex-col rounded-2xl border border-border bg-surface p-7 transition-colors hover:border-neutral-600"
@@ -77,7 +78,7 @@ export default function ServicesPage() {
                   <h2 className="mt-5 text-xl font-semibold text-neutral-50">{s.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-neutral-400">{s.summary}</p>
 
-                  <ul className="mt-5 space-y-2">
+                  <ul className={`mt-5 grid gap-2 ${s.wide ? "md:grid-cols-2 md:gap-x-8" : ""}`}>
                     {s.deliverables.map((d) => (
                       <li key={d} className="flex gap-2 text-sm text-neutral-300">
                         <HiCheck className="mt-0.5 flex-shrink-0 text-indigo-400" size={16} />
@@ -99,7 +100,7 @@ export default function ServicesPage() {
                       href={`${EMAIL}%3A%20${encodeURIComponent(s.title)}`}
                       className="rounded-full bg-neutral-100 px-5 py-2 text-sm font-semibold text-neutral-950 transition-colors hover:bg-white"
                     >
-                      Request a quote
+                      {s.slug === "tutoring" ? "Book a free intro call" : "Request a quote"}
                     </a>
                     {s.demo && (
                       <a

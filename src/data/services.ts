@@ -1,5 +1,5 @@
 import type { IconType } from "react-icons";
-import { HiOutlineDesktopComputer, HiOutlineShoppingCart, HiOutlineChatAlt2, HiOutlineCog, HiOutlineCode } from "react-icons/hi";
+import { HiOutlineDesktopComputer, HiOutlineShoppingCart, HiOutlineChatAlt2, HiOutlineCog, HiOutlineCode, HiOutlineAcademicCap } from "react-icons/hi";
 import { HiOutlineBugAnt } from "react-icons/hi2";
 
 export type Service = {
@@ -12,6 +12,8 @@ export type Service = {
   deliverables: string[];
   tech: string[];
   demo?: { label: string; href: string };
+  /** Shown full-width in service grids. */
+  wide?: boolean;
 };
 
 // Live demos are static pages in /public/demos.
@@ -119,6 +121,25 @@ export const SERVICES: Service[] = [
     tech: ["React", "Next.js", "Node.js", "TypeScript"],
     demo: { label: "Bug fix showcase", href: demo("bug-fixes") },
   },
+  {
+    slug: "tutoring",
+    title: "Tutoring & Mentoring: Full Stack, Java, Python & AI",
+    summary:
+      "1-on-1 live online lessons for students, career switchers and working developers, from 7 years of tutoring and 5+ years building production software. Learn by building real projects, not just watching videos.",
+    icon: HiOutlineAcademicCap,
+    price: "From $25/hr",
+    timeline: "Free 15-min intro call",
+    deliverables: [
+      "Full stack web development: React, Next.js, Node.js, MongoDB, SQL",
+      "Java, Python and JavaScript/TypeScript from basics to advanced",
+      "AI engineering: LLM APIs, RAG pipelines, AI agents",
+      "Interview prep: DSA, system design, mock interviews",
+      "Code reviews, project guidance and career mentoring",
+      "Flexible hours for US, UK, Europe and Australia time zones",
+    ],
+    tech: ["Java", "Python", "JavaScript", "React", "Node.js", "Next.js", "AI / LLMs", "DSA"],
+    wide: true,
+  },
 ];
 
 export const PROCESS = [
@@ -140,6 +161,10 @@ export const FAQS = [
   {
     q: "Do you work with clients outside India?",
     a: "Yes. I work remotely with clients worldwide and overlap with US, UK, EU and Middle East working hours.",
+  },
+  {
+    q: "How do tutoring sessions work?",
+    a: "We start with a free 15-minute call to understand your goals and level. Then I plan a personal roadmap, and we meet live over Google Meet or Zoom with screen sharing. You get notes, exercises and project feedback after each session. Packages of 5 or 10 sessions get a discount.",
   },
   {
     q: "Will I own the code?",

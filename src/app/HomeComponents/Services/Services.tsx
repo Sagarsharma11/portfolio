@@ -27,7 +27,7 @@ const Services = () => {
         {SERVICES.map((s, i) => {
           const Icon = s.icon;
           return (
-            <Reveal key={s.slug} delayMs={i * 60} className="h-full">
+            <Reveal key={s.slug} delayMs={i * 60} className={`h-full ${s.wide ? "sm:col-span-2 lg:col-span-3" : ""}`}>
               <Link
                 href={`/services#${s.slug}`}
                 className="group flex h-full flex-col rounded-xl border border-border bg-surface p-6 transition-colors hover:border-neutral-600"
