@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug Fix Showcase: Common Website Bugs, Broken vs Fixed</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .b-wrap { max-width:1080px; margin:0 auto; padding:40px 24px 80px; }
+    h1 { font-size:clamp(1.8rem,4vw,2.6rem); letter-spacing:-.02em; margin:0 0 8px; }
+    .lead { color:var(--muted); max-width:680px; margin:0 0 40px; }
+    .bug { background:#fff; border:1px solid var(--line); border-radius:18px; padding:28px; margin-bottom:28px; }
+    .bug h2 { margin:0 0 6px; font-size:1.35rem; }
+    .bug .why { color:var(--muted); margin:0 0 20px; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .side { border-radius:14px; padding:18px; border:1px solid; }
+    .side.broken { background:#fff6f5; border-color:#f2c8c3; }
+    .side.fixed { background:#f3faf3; border-color:#bfe0c0; }
+    .label { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; }
+    .broken .label { color:#b3261e; } .fixed .label { color:#2b7a2f; }
+    .mini-btn { padding:10px 16px; border-radius:10px; border:0; background:#1b1d22; color:#fff; font-weight:600; cursor:pointer; }
+    .mini-btn:disabled { opacity:.55; cursor:wait; }
+    .log { font:13px/1.5 ui-monospace, Menlo, monospace; background:#fff; border:1px solid #eee; border-radius:8px; padding:8px 10px; margin-top:12px; min-height:62px; max-height:120px; overflow:auto; }
+    .cart-line { display:flex; justify-content:space-between; font-size:.95rem; padding:3px 0; }
+    .cart-total { border-top:1px solid #ddd; margin-top:6px; padding-top:6px; font-weight:700; }
+    .profile { background:#fff; border:1px solid #e6e6e6; border-radius:12px; padding:14px; width:100%; }
+    .profile .row { display:flex; gap:10px; align-items:center; }
+    .profile .av { flex:none; width:36px; height:36px; border-radius:50%; background:#c9d6ff; }
+    .profile .uname { font-weight:600; }
+    .fixed .profile .row > div { min-width:0; }
+    .fixed .profile .uname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .fixed .profile .bio { overflow-wrap:anywhere; }
+    .bio { font-size:.88rem; color:#555; margin-top:8px; }
+    .box { width:100%; max-width:240px; overflow:visible; }
+    details { margin-top:18px; }
+    summary { cursor:pointer; font-weight:600; }
+    pre { background:#1b1d22; color:#e6e6e6; border-radius:12px; padding:16px; overflow:auto; font-size:13px; line-height:1.55; }
+    .del { color:#ff8f86; } .ins { color:#8fe39a; } .cm { color:#8a93a6; }
+    @media (max-width:720px){ .pair { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="demo-banner">Sample project: real, common bugs reproduced so you can see the fix in action. <a href="/services">← Back to services</a></div>
+
+<div class="b-wrap">
+  <h1>🐞 Bug Fix Showcase</h1>
+  <p class="lead">Small bugs cost real money: duplicate orders, wrong totals, broken layouts. Here are three bugs I see often on client sites. Try the broken version, then the fixed one.</p>
+
+  <!-- Bug 1 -->
+  <div class="bug">
+    <h2>1. Double-clicking "Pay" places the order twice</h2>
+    <p class="why">Impatient customers double-click. Without protection, each click sends a new request, which means duplicate orders and duplicate charges.</p>
+    <div class="pair">
+      <div class="side broken">
+        <div class="label">✗ Broken</div>
+        <button class="mini-btn" id="pay-bad">Pay $49.00</button>
+        <div class="log" id="log-bad"><span class="cm">Try double-clicking the button…</span></div>
+      </div>
+      <div class="side fixed">
+        <div class="label">✓ Fixed</div>
+        <button class="mini-btn" id="pay-good">Pay $49.00</button>
+        <div class="log" id="log-good"><span class="cm">Try double-clicking the button…</span></div>
+      </div>
+    </div>
+    <details><summary>See the code change</summary>
+<pre><span class="cm">// Lock the button while the request is in flight</span>
+button.addEventListener('click', async () => {
+<span class="ins">+  if (button.disabled) return;</span>
+<span class="ins">+  button.disabled = true;</span>
+<span class="ins">+  button.textContent = 'Processing…';</span>
+   try {
+     await createOrder(<span class="ins">{ idempotencyKey: orderId }</span>);
+   } finally {
+<span class="ins">+    button.disabled = false;</span>
+   }
+});
+<span class="cm">// The idempotency key also makes the server ignore repeats.</span></pre>
+    </details>
+  </div>
+
+  <!-- Bug 2 -->
+  <div class="bug">
+    <h2>2. Cart total shows $4.699999999999999 instead of $4.70</h2>
+    <p class="why">Computers can't store most decimal numbers exactly, so adding prices as decimals leaves tiny errors that show up at checkout and make a store look broken.</p>
+    <div class="pair">
+      <div class="side broken">
+        <div class="label">✗ Broken</div>
+        <div id="cart-bad"></div>
+      </div>
+      <div class="side fixed">
+        <div class="label">✓ Fixed</div>
+        <div id="cart-good"></div>
+      </div>
+    </div>
+    <details><summary>See the code change</summary>
+<pre><span class="cm">// Store money as whole cents, format only for display</span>
+<span class="del">- const total = items.reduce((sum, i) =&gt; sum + i.price, 0);</span>
+<span class="del">- totalEl.textContent = '$' + total;</span>
+<span class="ins">+ const cents = items.reduce((sum, i) =&gt; sum + Math.round(i.price * 100), 0);</span>
+<span class="ins">+ totalEl.textContent = new Intl.NumberFormat('en-US',</span>
+<span class="ins">+   { style: 'currency', currency: 'USD' }).format(cents / 100);</span></pre>
+    </details>
+  </div>
+
+  <!-- Bug 3 -->
+  <div class="bug">
+    <h2>3. A long username or link breaks the whole layout</h2>
+    <p class="why">Real users paste long emails, URLs and names. Without the right CSS, one long word pushes content off-screen, especially on phones.</p>
+    <div class="pair">
+      <div class="side broken">
+        <div class="label">✗ Broken</div>
+        <div class="box"><div class="profile">
+          <div class="row"><div class="av"></div><div><div class="uname">alexandra.konstantinopoulou.marketing@example.com</div></div></div>
+          <div class="bio">Portfolio: https://example.com/portfolio/alexandra-konstantinopoulou/projects/2026/featured</div>
+        </div></div>
+      </div>
+      <div class="side fixed">
+        <div class="label">✓ Fixed</div>
+        <div class="box"><div class="profile">
+          <div class="row"><div class="av"></div><div><div class="uname" title="alexandra.konstantinopoulou.marketing@example.com">alexandra.konstantinopoulou.marketing@example.com</div></div></div>
+          <div class="bio">Portfolio: https://example.com/portfolio/alexandra-konstantinopoulou/projects/2026/featured</div>
+        </div></div>
+      </div>
+    </div>
+    <details><summary>See the code change</summary>
+<pre><span class="cm">/* Let flex children shrink, and allow long strings to wrap or truncate */</span>
+<span class="ins">+ .profile .row &gt; div { min-width: 0; }</span>
+<span class="ins">+ .profile .uname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }</span>
+<span class="ins">+ .profile .bio   { overflow-wrap: anywhere; }</span></pre>
+    </details>
+  </div>
+
+  <p style="color:var(--muted)">Have a bug like this on your site? <a href="/#contact">Send me the details</a>. Most small fixes are done the same day.</p>
+</div>
+
+<script>
+  // ---------- Bug 1: double submit ----------
+  const fakeOrder = () => new Promise(r => setTimeout(r, 900));
+  function logTo(id, html) {
+    const el = document.getElementById(id);
+    if (el.querySelector('.cm')) el.innerHTML = '';
+    el.insertAdjacentHTML('beforeend', `<div>${html}</div>`); el.scrollTop = el.scrollHeight;
+  }
+  let badCount = 0;
+  document.getElementById('pay-bad').addEventListener('click', async () => {
+    const n = ++badCount;
+    logTo('log-bad', `→ Order #${1000 + n} sent`);
+    await fakeOrder();
+    logTo('log-bad', `<span style="color:#b3261e">✓ Order #${1000 + n} charged $49.00</span>`);
+  });
+  let goodCount = 0;
+  const payGood = document.getElementById('pay-good');
+  payGood.addEventListener('click', async () => {
+    if (payGood.disabled) return;
+    payGood.disabled = true; payGood.textContent = 'Processing…';
+    const n = ++goodCount;
+    logTo('log-good', `→ Order #${2000 + n} sent`);
+    try { await fakeOrder(); logTo('log-good', `<span style="color:#2b7a2f">✓ Order #${2000 + n} charged $49.00</span>`); }
+    finally { payGood.disabled = false; payGood.textContent = 'Pay $49.00'; }
+  });
+
+  // ---------- Bug 2: floating point money ----------
+  const items = [['Sticker', 0.1], ['Bookmark', 0.2], ['Coffee', 3.3], ['Notebook', 1.1]];
+  function cartHTML(fmtLine, total) {
+    return items.map(([n, p]) => `<div class="cart-line"><span>${n}</span><span>${fmtLine(p)}</span></div>`).join('') +
+      `<div class="cart-line cart-total"><span>Total</span><span>${total}</span></div>`;
+  }
+  const badTotal = items.reduce((s, [, p]) => s + p, 0);
+  document.getElementById('cart-bad').innerHTML = cartHTML(p => '$' + p, '$' + badTotal);
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const cents = items.reduce((s, [, p]) => s + Math.round(p * 100), 0);
+  document.getElementById('cart-good').innerHTML = cartHTML(p => usd.format(p), usd.format(cents / 100));
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ember & Oak Café: Coffee, Brunch & Fresh Bakes</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    :root { --cream:#fbf5ec; --brown:#3b2a1e; --amber:#c8742f; --sand:#efe2cf; }
+    body { background: var(--cream); color: var(--brown); font-family: Georgia, "Times New Roman", serif; }
+    .c-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .c-nav { display:flex; justify-content:space-between; align-items:center; padding:20px 0; }
+    .c-nav .brand { font-size:1.4rem; font-weight:700; letter-spacing:.02em; }
+    .c-nav .links { display:flex; gap:24px; font-family:system-ui,sans-serif; font-size:.95rem; }
+    .c-nav a { color:var(--brown); text-decoration:none; }
+    .menu-toggle { display:none; background:none; border:1px solid var(--brown); border-radius:8px; padding:6px 10px; color:var(--brown); cursor:pointer; }
+
+    .c-hero { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding:56px 0 88px; }
+    .c-hero h1 { font-size:clamp(2.4rem,5.5vw,4.2rem); line-height:1.05; margin:0 0 20px; }
+    .c-hero p { font-family:system-ui,sans-serif; font-size:1.15rem; color:#6b5444; margin:0 0 32px; max-width:480px; }
+    .c-btn { display:inline-block; background:var(--amber); color:#fff; padding:14px 24px; border-radius:99px; text-decoration:none; font-family:system-ui,sans-serif; font-weight:600; border:0; cursor:pointer; font-size:1rem; }
+    .c-btn.alt { background:transparent; color:var(--brown); border:1.5px solid var(--brown); margin-left:8px; }
+    .hero-art { aspect-ratio:1; border-radius:50% 50% 24px 24px; background:radial-gradient(circle at 50% 38%, #e9a768 0 18%, transparent 19%), radial-gradient(circle at 50% 42%, #6b3e22 0 30%, #f6ead9 31% 36%, transparent 37%), linear-gradient(160deg,#d9b48d,#a8683b); display:grid; place-items:end center; padding-bottom:24px; color:#fff; font-family:system-ui,sans-serif; font-weight:600; }
+
+    .c-section { padding:80px 0; }
+    .c-section h2 { font-size:2.4rem; margin:0 0 8px; }
+    .c-section .sub { font-family:system-ui,sans-serif; color:#6b5444; margin:0 0 40px; }
+
+    .menu-tabs { display:flex; gap:8px; margin-bottom:28px; font-family:system-ui,sans-serif; flex-wrap:wrap; }
+    .menu-tabs button { background:var(--sand); border:0; padding:10px 18px; border-radius:99px; cursor:pointer; color:var(--brown); font-size:.95rem; }
+    .menu-tabs button.active { background:var(--brown); color:#fff; }
+    .menu-list { display:grid; grid-template-columns:1fr 1fr; gap:4px 48px; }
+    .menu-item { display:flex; align-items:baseline; gap:12px; padding:14px 0; border-bottom:1px dashed #d8c4aa; }
+    .menu-item .name { font-size:1.15rem; }
+    .menu-item .desc { display:block; font-family:system-ui,sans-serif; font-size:.88rem; color:#8a705c; }
+    .menu-item .dots { flex:1; }
+    .menu-item .cost { font-family:system-ui,sans-serif; font-weight:600; }
+
+    .info { background:var(--brown); color:var(--cream); }
+    .info .c-wrap { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; }
+    .info h3 { font-size:1.4rem; margin:0 0 12px; }
+    .info p, .info li { font-family:system-ui,sans-serif; color:#e8d8c3; margin:0; }
+    .info ul { list-style:none; padding:0; margin:0; }
+    .info li { display:flex; justify-content:space-between; padding:4px 0; }
+    .open-now { display:inline-block; margin-top:12px; padding:4px 12px; border-radius:99px; font-size:.85rem; font-family:system-ui,sans-serif; font-weight:600; }
+
+    .reserve { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:start; }
+    form.res { background:#fff; padding:28px; border-radius:20px; box-shadow:0 10px 30px rgba(59,42,30,.08); font-family:system-ui,sans-serif; display:grid; gap:14px; }
+    form.res .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    form.res label { display:grid; gap:6px; font-size:.88rem; font-weight:600; }
+    form.res input, form.res select { padding:11px 12px; border:1px solid #dccbb5; border-radius:10px; font-size:1rem; font-family:inherit; background:#fffdf9; }
+    .form-msg { padding:14px; border-radius:10px; background:#e7f4e4; color:#245b1d; display:none; }
+    .err { color:#b3261e; font-size:.85rem; font-weight:500; min-height:1em; }
+
+    .c-footer { text-align:center; padding:32px; font-family:system-ui,sans-serif; color:#8a705c; font-size:.9rem; }
+
+    @media (max-width:760px){
+      .c-hero, .reserve, .info .c-wrap, .menu-list { grid-template-columns:1fr; }
+      .hero-art { max-width:320px; }
+      .menu-toggle { display:block; }
+      .c-nav { position:relative; }
+      .c-nav .links { display:none; position:absolute; top:64px; right:0; background:#fff; flex-direction:column; padding:16px 24px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.1); z-index:5; }
+      .c-nav .links.open { display:flex; }
+      form.res .row { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="demo-banner">Sample project: Ember & Oak is a fictional café. <a href="/services">← Back to services</a></div>
+
+<div class="c-wrap">
+  <nav class="c-nav">
+    <span class="brand">Ember & Oak</span>
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    <div class="links">
+      <a href="#menu">Menu</a><a href="#visit">Visit</a><a href="#reserve">Reserve</a>
+    </div>
+  </nav>
+
+  <header class="c-hero">
+    <div>
+      <h1>Slow coffee.<br>Warm bakes.<br>Good company.</h1>
+      <p>Small-batch roasted coffee, all-day brunch and pastries baked every morning, a short walk from the park.</p>
+      <a class="c-btn" href="#reserve">Book a table</a><a class="c-btn alt" href="#menu">View menu</a>
+    </div>
+    <div class="hero-art">Freshly roasted every Tuesday</div>
+  </header>
+</div>
+
+<section class="c-section" id="menu">
+  <div class="c-wrap">
+    <h2>Our menu</h2>
+    <p class="sub">Seasonal, simple, made in-house.</p>
+    <div class="menu-tabs" role="tablist"></div>
+    <div class="menu-list"></div>
+  </div>
+</section>
+
+<section class="c-section info" id="visit">
+  <div class="c-wrap">
+    <div>
+      <h3>Find us</h3>
+      <p>14 Orchard Lane<br>Riverside District<br><br>☎ (555) 014-2290</p>
+    </div>
+    <div>
+      <h3>Opening hours</h3>
+      <ul id="hours"></ul>
+      <span class="open-now" id="open-now"></span>
+    </div>
+    <div>
+      <h3>Good to know</h3>
+      <p>Free Wi-Fi · Dog friendly · Vegan & gluten-free options · Outdoor seating in summer</p>
+    </div>
+  </div>
+</section>
+
+<section class="c-section" id="reserve">
+  <div class="c-wrap reserve">
+    <div>
+      <h2>Reserve a table</h2>
+      <p class="sub">Walk-ins are always welcome, but weekend brunch fills up fast. Book ahead and we'll keep your table for 15 minutes.</p>
+    </div>
+    <form class="res" novalidate>
+      <label>Name <input name="name" required autocomplete="name"></label>
+      <div class="row">
+        <label>Date <input type="date" name="date" required></label>
+        <label>Time
+          <select name="time" required>
+            <option value="">Choose…</option>
+            <option>08:00</option><option>09:30</option><option>11:00</option><option>12:30</option><option>14:00</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Guests
+          <select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </label>
+        <label>Phone <input type="tel" name="phone" required autocomplete="tel"></label>
+      </div>
+      <div class="err" id="err"></div>
+      <button class="c-btn" type="submit">Request booking</button>
+      <div class="form-msg" id="msg"></div>
+    </form>
+  </div>
+</section>
+
+<footer class="c-footer">© Ember & Oak Café · Demo site built by Sagar Sharma</footer>
+
+<script>
+  // Mobile nav: closes after a link is tapped
+  const toggle = document.querySelector('.menu-toggle');
+  const links = document.querySelector('.c-nav .links');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    links.classList.remove('open'); toggle.setAttribute('aria-expanded', false);
+  }));
+
+  // Menu data
+  const MENU = {
+    'Coffee': [
+      ['Espresso', 'Our house blend, chocolatey & bright', 2.8],
+      ['Flat White', 'Double shot, silky milk', 3.9],
+      ['Oat Latte', 'Smooth and naturally sweet', 4.3],
+      ['Pour Over', 'Single origin, rotating weekly', 4.8],
+    ],
+    'Brunch': [
+      ['Smashed Avocado', 'Sourdough, chilli, lime, feta', 11.5],
+      ['Shakshuka', 'Baked eggs, peppers, warm flatbread', 12.0],
+      ['Buttermilk Pancakes', 'Berries, maple, whipped butter', 10.5],
+      ['Big Breakfast', 'Eggs, mushrooms, beans, toast', 14.0],
+    ],
+    'Bakery': [
+      ['Butter Croissant', 'Laminated in-house over 3 days', 3.6],
+      ['Cardamom Bun', 'Swedish-style, sticky glaze', 3.9],
+      ['Banana Bread', 'Toasted, with salted butter', 4.2],
+      ['Lemon Polenta Cake', 'Gluten-free', 4.5],
+    ],
+  };
+  const tabs = document.querySelector('.menu-tabs');
+  const list = document.querySelector('.menu-list');
+  function showMenu(cat) {
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    list.innerHTML = MENU[cat].map(([n, d, p]) =>
+      `<div class="menu-item"><span><span class="name">${n}</span><span class="desc">${d}</span></span><span class="dots"></span><span class="cost">$${p.toFixed(2)}</span></div>`
+    ).join('');
+  }
+  Object.keys(MENU).forEach(cat => {
+    const b = document.createElement('button');
+    b.textContent = cat; b.dataset.cat = cat; b.setAttribute('role', 'tab');
+    b.onclick = () => showMenu(cat);
+    tabs.appendChild(b);
+  });
+  showMenu('Coffee');
+
+  // Opening hours + live "open now" badge
+  const HOURS = [ // Sunday first, to match Date.getDay()
+    ['Sunday', 9, 15], ['Monday', 7, 17], ['Tuesday', 7, 17], ['Wednesday', 7, 17],
+    ['Thursday', 7, 17], ['Friday', 7, 18], ['Saturday', 8, 16],
+  ];
+  const fmt = h => `${((h + 11) % 12) + 1}${h < 12 ? 'am' : 'pm'}`;
+  document.getElementById('hours').innerHTML =
+    [...HOURS.slice(1), HOURS[0]].map(([d, o, c]) => `<li><span>${d}</span><span>${fmt(o)}–${fmt(c)}</span></li>`).join('');
+  const now = new Date(); const [, o, c] = HOURS[now.getDay()];
+  const h = now.getHours() + now.getMinutes() / 60;
+  const badge = document.getElementById('open-now');
+  const isOpen = h >= o && h < c;
+  badge.textContent = isOpen ? `● Open now · closes ${fmt(c)}` : '● Closed now';
+  badge.style.background = isOpen ? '#2f6b2a' : '#7a3b2b';
+
+  // Reservation form with validation
+  const form = document.querySelector('form.res');
+  const dateInput = form.elements.date;
+  dateInput.min = new Date().toISOString().split('T')[0];
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const err = document.getElementById('err');
+    const f = form.elements;
+    if (!f.name.value.trim()) return err.textContent = 'Please enter your name.';
+    if (!f.date.value) return err.textContent = 'Please choose a date.';
+    if (!f.time.value) return err.textContent = 'Please choose a time.';
+    if (f.phone.value.replace(/\D/g, '').length < 7) return err.textContent = 'Please enter a valid phone number.';
+    err.textContent = '';
+    const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
+    setTimeout(() => { // a real site would send this to an email service or booking system
+      const msg = document.getElementById('msg');
+      const nice = new Date(f.date.value + 'T00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+      msg.textContent = `Thanks, ${f.name.value.trim()}! Your table for ${f.guests.value} on ${nice} at ${f.time.value} is requested. We'll text you to confirm.`;
+      msg.style.display = 'block';
+      btn.textContent = 'Request sent ✓';
+    }, 700);
+  });
+</script>
+</body>
+</html>
