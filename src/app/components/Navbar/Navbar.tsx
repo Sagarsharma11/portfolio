@@ -2,13 +2,15 @@
 import React, { useState } from "react";
 import { HiMenu, HiX } from "react-icons/hi";
 
+// Links start with "/" so they also work from other pages such as /services.
 const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/#home" },
+  { label: "About", href: "/#about" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Skills", href: "/#skills" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Services", href: "/services" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 const Navbar = () => {
@@ -17,7 +19,7 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-canvas/80 backdrop-blur">
       <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4 sm:px-10 lg:px-12">
-        <a href="#home" className="text-lg font-semibold tracking-tight text-neutral-50">
+        <a href="/#home" className="text-lg font-semibold tracking-tight text-neutral-50">
           Sagar<span className="text-gradient">.</span>
         </a>
 

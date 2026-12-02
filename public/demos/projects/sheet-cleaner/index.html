@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spreadsheet Cleaner: Fix Messy CSV Files in Seconds</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    body { background:#f7f6fb; }
+    .t-wrap { max-width:1100px; margin:0 auto; padding:40px 24px 80px; }
+    h1 { font-size:clamp(1.8rem,4vw,2.6rem); letter-spacing:-.02em; margin:0 0 8px; }
+    .lead { color:var(--muted); margin:0 0 32px; max-width:680px; }
+    .panel { background:#fff; border:1px solid #e5e2ef; border-radius:16px; padding:24px; margin-bottom:20px; }
+    .drop { border:2px dashed #c9c2e3; border-radius:14px; padding:32px; text-align:center; cursor:pointer; transition:.15s; }
+    .drop.over, .drop:hover { background:#f3f0fc; border-color:#7c5ce0; }
+    .drop strong { color:#5b3fc4; }
+    .or { display:flex; gap:12px; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+    .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px 24px; margin:4px 0 20px; }
+    .opts label { display:flex; gap:10px; align-items:flex-start; font-size:.95rem; cursor:pointer; }
+    .opts input { margin-top:5px; accent-color:#5b3fc4; }
+    .opts small { display:block; color:var(--muted); }
+    .btn.purple { background:#5b3fc4; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+    .stat { background:#f3f0fc; border-radius:12px; padding:14px 16px; }
+    .stat b { display:block; font-size:1.6rem; color:#3d2a8f; }
+    .stat span { font-size:.85rem; color:var(--muted); }
+    .tabs { display:flex; gap:6px; margin-bottom:12px; }
+    .tabs button { border:1px solid #ddd; background:#fff; border-radius:8px; padding:6px 14px; cursor:pointer; }
+    .tabs button.active { background:#1b1d22; color:#fff; border-color:#1b1d22; }
+    .table-wrap { overflow:auto; max-height:420px; border:1px solid #eee; border-radius:10px; }
+    table { border-collapse:collapse; width:100%; font-size:.88rem; }
+    th, td { padding:8px 12px; border-bottom:1px solid #f0eef5; text-align:left; white-space:nowrap; }
+    th { background:#faf9fd; position:sticky; top:0; }
+    td.changed { background:#fff6d6; }
+    tr.removed td { background:#fdecea; text-decoration:line-through; color:#a35a52; }
+    .legend { font-size:.82rem; color:var(--muted); margin-top:10px; display:flex; gap:16px; flex-wrap:wrap; }
+    .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:4px; }
+    #result { display:none; }
+    .privacy { font-size:.85rem; color:var(--muted); margin-top:12px; }
+  </style>
+</head>
+<body>
+<div class="demo-banner">Sample project: an automation tool that runs entirely in your browser. <a href="/services">← Back to services</a></div>
+
+<div class="t-wrap">
+  <h1>📊 Spreadsheet Cleaner</h1>
+  <p class="lead">Messy customer lists, exported orders or sign-up sheets? Drop in a CSV file and get a clean, de-duplicated version back in seconds instead of an afternoon of manual fixing.</p>
+
+  <div class="panel">
+    <div class="drop" id="drop">
+      <div style="font-size:2rem">📁</div>
+      <div><strong>Drop a CSV file here</strong> or click to choose one</div>
+      <input type="file" id="file" accept=".csv,text/csv" hidden>
+    </div>
+    <div class="or"><button class="btn ghost" id="sample">Try with sample messy data</button></div>
+    <p class="privacy">🔒 Your file never leaves your computer. Everything runs locally in the browser.</p>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0">Cleaning options</h3>
+    <div class="opts">
+      <label><input type="checkbox" id="o-trim" checked><span>Trim extra spaces<small>"  John   Smith " → "John Smith"</small></span></label>
+      <label><input type="checkbox" id="o-empty" checked><span>Remove empty rows<small>Rows with no data at all</small></span></label>
+      <label><input type="checkbox" id="o-dupes" checked><span>Remove duplicates<small>Same row, ignoring case & spacing</small></span></label>
+      <label><input type="checkbox" id="o-email" checked><span>Tidy email addresses<small>Lowercase, flag invalid ones</small></span></label>
+      <label><input type="checkbox" id="o-names" checked><span>Fix name capitalisation<small>"jANE doe" → "Jane Doe"</small></span></label>
+      <label><input type="checkbox" id="o-phone" checked><span>Standardise phone numbers<small>Keep digits and a leading +</small></span></label>
+    </div>
+    <button class="btn purple" id="run" disabled>Clean my data</button>
+    <span id="loaded" style="margin-left:12px;color:var(--muted);font-size:.9rem"></span>
+  </div>
+
+  <div class="panel" id="result">
+    <div class="stats" id="stats"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+      <div class="tabs"><button class="active" data-v="changes">Show changes</button><button data-v="clean">Clean result</button></div>
+      <button class="btn purple" id="download">⬇ Download clean CSV</button>
+    </div>
+    <div class="table-wrap"><table id="table"></table></div>
+    <div class="legend" id="legend"><span><i style="background:#fff6d6"></i>Value fixed</span><span><i style="background:#fdecea"></i>Row removed</span></div>
+  </div>
+</div>
+
+<script>
+  const SAMPLE = `Full Name,Email,Phone,City,Signup Date
+  john SMITH ,John.Smith@Gmail.COM ,(555) 123-4567,  Boston,2026-01-04
+jane doe,jane.doe@outlook.com,555.987.6543,Chicago ,2026-01-05
+,,,,
+John Smith,john.smith@gmail.com,555-123-4567,Boston,2026-01-04
+"o'brien, mary",mary.obrien@yahoo,+1 555 222 3333,Denver,2026-01-07
+  ALEX   JOHNSON,  alex.j@company.io,555 444 1111 ,Austin,2026-01-08
+priya patel,PRIYA.PATEL@MAIL.COM,(555)321-0000,Seattle,2026-01-09
+jane doe,Jane.Doe@Outlook.com, 555 987 6543 ,chicago,2026-01-05
+,,,,
+carlos  méndez,carlos@@example.com,5551112222,Miami,2026-01-11`;
+
+  // CSV parsing that handles quoted fields, commas and newlines inside quotes.
+  function parseCSV(text) {
+    const rows = []; let row = [], field = '', q = false;
+    text = text.replace(/^﻿/, '');
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') q = false;
+        else field += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  const toCSV = rows => rows.map(r => r.map(v => /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(',')).join('\r\n');
+
+  const titleCase = s => s.toLowerCase().replace(/(^|[\s'\-])(\p{L})/gu, (m, p, l) => p + l.toUpperCase());
+  const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  let raw = null, cleaned = null, report = null, view = 'changes', fileName = 'data.csv';
+
+  function load(text, name) {
+    raw = parseCSV(text); fileName = name;
+    document.getElementById('run').disabled = false;
+    document.getElementById('loaded').textContent = `Loaded "${name}" · ${raw.length - 1} rows, ${raw[0]?.length || 0} columns`;
+    clean();
+  }
+
+  function clean() {
+    const opt = id => document.getElementById(id).checked;
+    const [header, ...body] = raw;
+    const H = header.map(h => h.trim());
+    const col = re => H.map((h, i) => re.test(h) ? i : -1).filter(i => i >= 0);
+    const emailCols = col(/e-?mail/i), nameCols = col(/name/i), phoneCols = col(/phone|mobile|tel/i);
+
+    const seen = new Set(); const out = []; const rows = [];
+    const stats = { removedEmpty: 0, removedDupes: 0, fixed: 0, badEmails: 0 };
+
+    for (const r of body) {
+      const orig = H.map((_, i) => r[i] ?? '');
+      let vals = [...orig];
+      if (opt('o-trim')) vals = vals.map(v => v.replace(/\s+/g, ' ').trim());
+      vals = vals.map((v, i) => {
+        if (opt('o-email') && emailCols.includes(i)) v = v.trim().toLowerCase();
+        if (opt('o-names') && nameCols.includes(i)) v = titleCase(v);
+        if (opt('o-phone') && phoneCols.includes(i) && v.trim()) v = (v.trim().startsWith('+') ? '+' : '') + v.replace(/\D/g, '');
+        return v;
+      });
+      const changed = vals.map((v, i) => v !== orig[i]);
+      const empty = vals.every(v => !v.trim());
+      const key = vals.map(v => v.toLowerCase().replace(/\s+/g, ' ').trim()).join('\u0001');
+      let removed = null;
+      if (opt('o-empty') && empty) { removed = 'empty'; stats.removedEmpty++; }
+      else if (opt('o-dupes') && seen.has(key)) { removed = 'duplicate'; stats.removedDupes++; }
+      seen.add(key);
+      const bad = opt('o-email') && emailCols.some(i => vals[i] && !isEmail(vals[i]));
+      if (!removed) {
+        out.push(vals); stats.fixed += changed.filter(Boolean).length;
+        if (bad) stats.badEmails++;
+      }
+      rows.push({ vals, orig, changed, removed, bad });
+    }
+    cleaned = [H, ...out];
+    report = { H, rows, stats, before: body.length, after: out.length };
+    render();
+  }
+
+  function render() {
+    const { H, rows, stats, before, after } = report;
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('stats').innerHTML = [
+      [before, 'rows before'], [after, 'rows after'], [stats.removedDupes, 'duplicates removed'],
+      [stats.removedEmpty, 'empty rows removed'], [stats.fixed, 'values fixed'], [stats.badEmails, 'invalid emails flagged'],
+    ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+
+    const showChanges = view === 'changes';
+    document.getElementById('legend').style.display = showChanges ? 'flex' : 'none';
+    const list = showChanges ? rows : rows.filter(r => !r.removed);
+    const head = `<tr>${showChanges ? '<th></th>' : ''}${H.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
+    const bodyHTML = list.map(r => {
+      const cells = r.vals.map((v, i) => {
+        const changed = showChanges && !r.removed && r.changed[i];
+        const title = changed ? ` title="was: ${esc(r.orig[i]) || '(blank)'}"` : '';
+        return `<td class="${changed ? 'changed' : ''}"${title}>${esc(v)}</td>`;
+      }).join('');
+      const note = r.removed ? `<td>${r.removed}</td>` : r.bad ? '<td title="Invalid email">⚠️</td>' : '<td></td>';
+      return `<tr class="${showChanges && r.removed ? 'removed' : ''}">${showChanges ? note : ''}${cells}</tr>`;
+    }).join('');
+    document.getElementById('table').innerHTML = `<thead>${head}</thead><tbody>${bodyHTML}</tbody>`;
+  }
+
+  // Wiring
+  const drop = document.getElementById('drop'), file = document.getElementById('file');
+  const readFile = f => { if (!f) return; const r = new FileReader(); r.onload = () => load(r.result, f.name); r.readAsText(f); };
+  drop.onclick = () => file.click();
+  file.onchange = () => readFile(file.files[0]);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); readFile(e.dataTransfer.files[0]); };
+  document.getElementById('sample').onclick = () => load(SAMPLE, 'sample-customers.csv');
+  document.getElementById('run').onclick = clean;
+  document.querySelectorAll('.opts input').forEach(i => i.onchange = () => raw && clean());
+  document.querySelector('.tabs').onclick = e => {
+    if (!e.target.dataset.v) return;
+    view = e.target.dataset.v;
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b === e.target));
+    render();
+  };
+  document.getElementById('download').onclick = () => {
+    const blob = new Blob(['﻿' + toCSV(cleaned)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fileName.replace(/\.csv$/i, '') + '-clean.csv';
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+</script>
+</body>
+</html>

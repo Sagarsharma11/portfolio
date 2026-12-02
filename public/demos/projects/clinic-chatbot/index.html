@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maple Grove Dental: Family & Cosmetic Dentistry</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    :root { --teal:#0f6e7a; --teal-d:#0a4f58; --sky:#e8f5f7; }
+    body { background:#fff; color:#17323a; font-family:system-ui,-apple-system,sans-serif; }
+    .d-wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+    .d-nav { display:flex; justify-content:space-between; align-items:center; padding:20px 0; }
+    .d-brand { font-weight:800; color:var(--teal); font-size:1.25rem; }
+    .d-nav a.call { color:var(--teal); font-weight:600; text-decoration:none; }
+    .d-hero { background:var(--sky); padding:72px 0; }
+    .d-hero h1 { font-size:clamp(2rem,4.5vw,3.2rem); margin:0 0 12px; letter-spacing:-.02em; max-width:640px; }
+    .d-hero p { font-size:1.15rem; color:#47656d; max-width:560px; margin:0 0 28px; }
+    .d-btn { background:var(--teal); color:#fff; border:0; border-radius:12px; padding:14px 22px; font-weight:600; font-size:1rem; cursor:pointer; }
+    .d-feats { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; padding:56px 0 120px; }
+    .d-feat { border:1px solid #dcebee; border-radius:16px; padding:22px; }
+    .d-feat h3 { margin:8px 0 6px; } .d-feat p { margin:0; color:#5b767d; }
+    .tip { background:#fff8e1; border:1px solid #f3dc8a; padding:12px 16px; border-radius:12px; margin-top:24px; max-width:560px; font-size:.92rem; }
+
+    /* Chat widget */
+    .chat-launch { position:fixed; right:24px; bottom:24px; width:64px; height:64px; border-radius:50%; background:var(--teal); color:#fff; border:0; font-size:1.7rem; cursor:pointer; box-shadow:0 10px 30px rgba(15,110,122,.4); z-index:50; }
+    .chat-launch .dot { position:absolute; top:4px; right:4px; width:14px; height:14px; background:#ff6b5a; border-radius:50%; border:2px solid #fff; }
+    .chat { position:fixed; right:24px; bottom:100px; width:min(380px, calc(100vw - 32px)); height:min(560px, calc(100vh - 140px)); background:#fff; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.18); display:flex; flex-direction:column; overflow:hidden; z-index:50; transform-origin:bottom right; transform:scale(.9); opacity:0; pointer-events:none; transition:.18s; }
+    .chat.open { transform:none; opacity:1; pointer-events:auto; }
+    .chat-head { background:var(--teal); color:#fff; padding:16px 18px; display:flex; gap:12px; align-items:center; }
+    .chat-head .av { width:40px; height:40px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:1.3rem; }
+    .chat-head .t { font-weight:700; } .chat-head .s { font-size:.8rem; opacity:.85; }
+    .chat-head button { margin-left:auto; background:none; border:0; color:#fff; font-size:1.4rem; cursor:pointer; }
+    .msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; background:#f7fbfc; }
+    .m { max-width:82%; padding:10px 14px; border-radius:16px; line-height:1.45; font-size:.95rem; white-space:pre-line; }
+    .m.bot { background:#fff; border:1px solid #e1eef0; border-bottom-left-radius:4px; align-self:flex-start; }
+    .m.me { background:var(--teal); color:#fff; border-bottom-right-radius:4px; align-self:flex-end; }
+    .typing { align-self:flex-start; background:#fff; border:1px solid #e1eef0; border-radius:16px; padding:12px 16px; display:flex; gap:4px; }
+    .typing i { width:7px; height:7px; background:#9bb8be; border-radius:50%; animation:b 1s infinite; }
+    .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+    @keyframes b { 0%,60%,100%{transform:none} 30%{transform:translateY(-5px)} }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 10px; background:#f7fbfc; }
+    .chips button { border:1px solid var(--teal); color:var(--teal); background:#fff; border-radius:99px; padding:6px 12px; font-size:.85rem; cursor:pointer; }
+    .chips button:hover { background:var(--sky); }
+    form.input { display:flex; gap:8px; padding:12px; border-top:1px solid #e6eef0; }
+    form.input input { flex:1; border:1px solid #d3e3e6; border-radius:12px; padding:10px 12px; font-size:.95rem; font-family:inherit; }
+    form.input button { background:var(--teal); color:#fff; border:0; border-radius:12px; padding:0 16px; cursor:pointer; font-weight:600; }
+  </style>
+</head>
+<body>
+<div class="demo-banner">Sample project: Maple Grove Dental is a fictional clinic. Try the chat button in the bottom-right. <a href="/services">← Back to services</a></div>
+
+<div class="d-wrap">
+  <nav class="d-nav"><span class="d-brand">🦷 Maple Grove Dental</span><a class="call" href="#">☎ (555) 018-7731</a></nav>
+</div>
+<div class="d-hero">
+  <div class="d-wrap">
+    <h1>Gentle dental care for the whole family.</h1>
+    <p>Check-ups, cleanings, whitening and emergency appointments, with evening hours on weekdays.</p>
+    <button class="d-btn" onclick="openChat('I want to book an appointment')">Book an appointment</button>
+    <div class="tip">💡 <strong>Demo:</strong> ask the assistant about prices, hours, insurance or emergencies, or book an appointment. It answers instantly, day or night.</div>
+  </div>
+</div>
+<div class="d-wrap">
+  <div class="d-feats">
+    <div class="d-feat">😁<h3>Check-ups & cleaning</h3><p>Thorough, comfortable and quick.</p></div>
+    <div class="d-feat">✨<h3>Teeth whitening</h3><p>Visible results in a single visit.</p></div>
+    <div class="d-feat">🚑<h3>Same-day emergencies</h3><p>Pain or a broken tooth? Call us first.</p></div>
+    <div class="d-feat">👶<h3>Kids' dentistry</h3><p>Friendly first visits for little ones.</p></div>
+  </div>
+</div>
+
+<button class="chat-launch" id="launch" aria-label="Open chat">💬<span class="dot"></span></button>
+<div class="chat" id="chat" role="dialog" aria-label="Clinic chat assistant">
+  <div class="chat-head">
+    <div class="av">🦷</div>
+    <div><div class="t">Maple Grove Assistant</div><div class="s">Typically replies instantly</div></div>
+    <button onclick="closeChat()" aria-label="Close chat">×</button>
+  </div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="input" id="form">
+    <input id="inp" placeholder="Type your question…" autocomplete="off" aria-label="Message">
+    <button>Send</button>
+  </form>
+</div>
+
+<script>
+  /*
+   * How the assistant works:
+   * 1. Known questions (hours, prices, insurance…) are matched by keywords and answered
+   *    from the clinic's own information, so answers are always accurate.
+   * 2. Booking is a guided step-by-step flow that collects a lead.
+   * 3. In a client project, anything not matched can go to an AI model (e.g. Claude) through a
+   *    small server function, with the clinic's info as context. That part needs an API key and
+   *    a backend, so this static demo falls back to a polite handoff message instead.
+   */
+  const CLINIC = {
+    hours: 'Our hours:\nMon–Thu: 8am – 7pm\nFri: 8am – 5pm\nSat: 9am – 1pm\nSun: closed',
+    location: "We're at 220 Birchwood Avenue, Suite 3, with free parking behind the building. 🚗",
+    prices: 'Typical prices (before insurance):\n• Check-up + cleaning: $95\n• Teeth whitening: $250\n• Filling: from $120\n• Kids\' check-up: $60\nI can book you a free 15-minute consultation for anything else.',
+    insurance: 'We accept most major dental insurance plans and can bill your provider directly. We also offer 0% payment plans for treatments over $300.',
+    emergency: "Sorry you're in pain. 😟 For dental emergencies, call us right away at (555) 018-7731. We keep same-day slots open every weekday. If you have heavy bleeding or facial swelling affecting breathing, go to the nearest emergency room.",
+    kids: 'Yes! We see children from age 1. First visits are short and fun: a quick look, a clean, and a prize at the end. 🎈',
+    whitening: 'In-clinic whitening takes about 60 minutes and costs $250. Most patients see results 4–8 shades lighter. Want to book a slot?',
+  };
+  const INTENTS = [
+    { key: 'emergency', words: ['emergency', 'pain', 'hurt', 'broken', 'bleeding', 'swollen', 'swelling', 'urgent', 'ache'] },
+    { key: 'book', words: ['book', 'appointment', 'schedule', 'reserve', 'slot', 'visit'] },
+    { key: 'hours', words: ['hour', 'open', 'close', 'time', 'when', 'sunday', 'saturday', 'weekend'] },
+    { key: 'location', words: ['where', 'address', 'location', 'park', 'direction', 'find you'] },
+    { key: 'insurance', words: ['insurance', 'insured', 'cover', 'payment plan', 'finance', 'pay'] },
+    { key: 'whitening', words: ['whiten', 'white', 'stain'] },
+    { key: 'prices', words: ['price', 'cost', 'how much', 'fee', 'cheap', 'expensive', '$'] },
+    { key: 'kids', words: ['kid', 'child', 'children', 'baby', 'son', 'daughter', 'toddler'] },
+    { key: 'thanks', words: ['thank', 'thx', 'great', 'perfect', 'awesome'] },
+    { key: 'hello', words: ['hello', 'hi', 'hey', 'good morning', 'good evening'] },
+  ];
+  const DEFAULT_CHIPS = ['Book an appointment', 'Prices', 'Opening hours', 'Insurance', "It's an emergency"];
+
+  const msgs = document.getElementById('msgs'), chips = document.getElementById('chips');
+  let booking = null; // { step, name, day, time, phone }
+
+  function add(text, who) {
+    const d = document.createElement('div'); d.className = 'm ' + who; d.textContent = text;
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+  }
+  function setChips(list) {
+    chips.innerHTML = ''; list.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => ask(c); chips.appendChild(b);
+    });
+  }
+  function botSay(text, nextChips = DEFAULT_CHIPS) {
+    chips.innerHTML = '';
+    const t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>';
+    msgs.appendChild(t); msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(() => { t.remove(); add(text, 'bot'); setChips(nextChips); }, 450 + Math.min(text.length * 6, 900));
+  }
+  function detect(text) {
+    const t = text.toLowerCase();
+    let best = null, score = 0;
+    for (const it of INTENTS) {
+      const s = it.words.filter(w => t.includes(w)).length;
+      if (s > score) { score = s; best = it.key; }
+    }
+    return best;
+  }
+  function nextDays() {
+    const out = [], d = new Date();
+    while (out.length < 4) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() !== 0) out.push(d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }));
+    }
+    return out;
+  }
+
+  function handleBooking(text) {
+    const b = booking;
+    if (/cancel|stop|never mind/i.test(text)) { booking = null; return botSay('No problem, booking cancelled. Anything else I can help with?'); }
+    if (b.step === 'reason') { b.reason = text; b.step = 'name'; return botSay("Got it. What's your full name?", []); }
+    if (b.step === 'name') {
+      if (text.trim().length < 2) return botSay('Could you type your full name?', []);
+      b.name = text.trim(); b.step = 'day';
+      return botSay(`Thanks, ${b.name.split(' ')[0]}! Which day works best?`, nextDays());
+    }
+    if (b.step === 'day') { b.day = text; b.step = 'time'; return botSay('Morning, afternoon or evening?', ['Morning', 'Afternoon', 'Evening']); }
+    if (b.step === 'time') { b.time = text; b.step = 'phone'; return botSay("Last step: what's the best phone number to confirm on?", []); }
+    if (b.step === 'phone') {
+      if (text.replace(/\D/g, '').length < 7) return botSay("That doesn't look like a full phone number. Could you check it?", []);
+      b.phone = text.trim(); booking = null;
+      // In a real project this lead is sent to the clinic's email, CRM or booking system.
+      return botSay(`✅ Request received!\n\n${b.reason}\n${b.day}, ${b.time.toLowerCase()}\nName: ${b.name}\nPhone: ${b.phone}\n\nOur front desk will call you within 1 business hour to confirm the exact time.`);
+    }
+  }
+
+  function ask(text) {
+    text = text.trim(); if (!text) return;
+    add(text, 'me');
+    if (booking) return handleBooking(text);
+    const intent = detect(text);
+    if (intent === 'book') {
+      booking = { step: 'reason' };
+      return botSay("Happy to help you book! What's the visit for?", ['Check-up & cleaning', 'Whitening', 'Tooth pain', "Kids' check-up", 'Something else']);
+    }
+    if (intent === 'hello') return botSay('Hi there! 👋 How can I help you today?');
+    if (intent === 'thanks') return botSay("You're welcome! Anything else I can help with? 😊");
+    if (intent && CLINIC[intent]) return botSay(CLINIC[intent], intent === 'whitening' || intent === 'prices' ? ['Book an appointment', 'Insurance', 'Opening hours'] : DEFAULT_CHIPS);
+    botSay("I'm not sure about that one, but our team can help! Call (555) 018-7731, or I can take your details and have someone call you back.", ['Book an appointment', 'Opening hours', 'Prices']);
+  }
+
+  const chat = document.getElementById('chat'), launch = document.getElementById('launch');
+  let greeted = false;
+  function openChat(question) {
+    chat.classList.add('open'); launch.querySelector('.dot')?.remove();
+    if (question) { greeted = true; ask(question); }
+    else if (!greeted) { greeted = true; botSay("Hi! 👋 I'm the Maple Grove virtual assistant. I can answer questions or help you book a visit."); }
+    setTimeout(() => document.getElementById('inp').focus(), 200);
+  }
+  function closeChat() { chat.classList.remove('open'); }
+  launch.onclick = () => chat.classList.contains('open') ? closeChat() : openChat();
+  document.getElementById('form').onsubmit = e => {
+    e.preventDefault(); const i = document.getElementById('inp'); ask(i.value); i.value = '';
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
+</script>
+</body>
+</html>
